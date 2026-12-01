@@ -1,0 +1,14 @@
+﻿build/
+build-*/
+.vs/
+out/
+CMakeUserPresets.json
+*.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+.DS_Store
+Thumbs.db
