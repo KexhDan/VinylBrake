@@ -1,16 +1,16 @@
 # Vinyl Brake (VST3, JUCE)
 
+**Autor:** Devin Daniels · **Empresa:** Fl3x Code
+
 Efecto tipo "disco de vinilo frenándose": **una sola perilla (STOP)** baja el pitch (varispeed) y cierra un filtro lowpass de 24 dB/oct al mismo tiempo. Al llegar al final aplica un fade suave para que el audio quede completamente detenido.
 
 ## Controles
 
 - **STOP**: 0% = normal, 100% = disco detenido. Es la perilla principal.
-- **RANGO**: cuánto baja el pitch al frenar (1 a 36 semitonos). Por defecto 24 st (2 octavas).
+- **RANGO**: cuánto baja el pitch al frenar (1 a 36 semitonos, en pasos enteros). Por defecto 24 st (2 octavas).
 - **FILTRO**: frecuencia a la que llega el lowpass cuando STOP está al 100%.
 - **RESO**: resonancia del filtro.
 - **SUAVE**: tiempo de suavizado de la perilla STOP (evita clics y hace el frenado más musical).
-- **MEZCLA**: dry/wet.
-- **SALIDA**: ganancia de salida.
 
 ## Cómo funciona
 

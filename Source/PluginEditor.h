@@ -35,6 +35,7 @@ public:
 private:
     void timerCallback() override;
     void drawVinyl (juce::Graphics&, juce::Rectangle<float> area);
+    void drawOrangeStripes (juce::Graphics&, juce::Rectangle<float> area);
 
     struct Knob
     {
@@ -53,8 +54,6 @@ private:
     Knob cutoffKnob { "FILTRO" };
     Knob resoKnob { "RESO" };
     Knob smoothKnob { "SUAVE" };
-    Knob mixKnob { "MEZCLA" };
-    Knob outKnob { "SALIDA" };
 
     float discAngle = 0.0f;
     double lastTimeMs = 0.0;

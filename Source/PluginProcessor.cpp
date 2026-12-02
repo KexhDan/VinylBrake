@@ -17,11 +17,6 @@ namespace
         return juce::String (juce::roundToInt (value * 100.0f)) + " %";
     }
 
-    juce::String semitonesText (float value, int)
-    {
-        return juce::String (value, 1) + " st";
-    }
-
     juce::String hzText (float value, int)
     {
         if (value >= 1000.0f)
@@ -35,10 +30,6 @@ namespace
         return juce::String (juce::roundToInt (value)) + " ms";
     }
 
-    juce::String dbText (float value, int)
-    {
-        return (value > 0.0f ? "+" : "") + juce::String (value, 1) + " dB";
-    }
 }
 
 //==============================================================================
@@ -53,8 +44,6 @@ VinylBrakeAudioProcessor::VinylBrakeAudioProcessor()
     params.cutoff    = apvts.getRawParameterValue ("cutoff");
     params.resonance = apvts.getRawParameterValue ("resonance");
     params.smooth    = apvts.getRawParameterValue ("smooth");
-    params.mix       = apvts.getRawParameterValue ("mix");
-    params.output    = apvts.getRawParameterValue ("output");
 }
 
 //==============================================================================
@@ -69,11 +58,13 @@ VinylBrakeAudioProcessor::createParameterLayout()
         juce::ParameterID { "stop", 1 }, "STOP",
         juce::NormalisableRange<float> { 0.0f, 1.0f, 0.001f }, 0.0f, stopAttributes));
 
-    const auto rangeAttributes = juce::AudioParameterFloatAttributes()
-                                     .withStringFromValueFunction (semitonesText);
-    list.push_back (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { "range", 1 }, "RANGO",
-        juce::NormalisableRange<float> { 1.0f, 36.0f, 0.1f }, 24.0f, rangeAttributes));
+    const auto rangeAttributes = juce::AudioParameterIntAttributes()
+                                     .withStringFromValueFunction ([] (int value, int)
+                                     {
+                                         return juce::String (value) + " st";
+                                     });
+    list.push_back (std::make_unique<juce::AudioParameterInt> (
+        juce::ParameterID { "range", 1 }, "RANGO", 1, 36, 24, rangeAttributes));
 
     juce::NormalisableRange<float> cutoffRange { 80.0f, 20000.0f, 1.0f };
     cutoffRange.setSkewForCentre (600.0f);
@@ -94,18 +85,6 @@ VinylBrakeAudioProcessor::createParameterLayout()
     list.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { "smooth", 1 }, "SUAVIZADO",
         juce::NormalisableRange<float> { 1.0f, 500.0f, 1.0f }, 60.0f, smoothAttributes));
-
-    const auto mixAttributes = juce::AudioParameterFloatAttributes()
-                                   .withStringFromValueFunction (percentText);
-    list.push_back (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { "mix", 1 }, "MEZCLA",
-        juce::NormalisableRange<float> { 0.0f, 1.0f, 0.001f }, 1.0f, mixAttributes));
-
-    const auto outputAttributes = juce::AudioParameterFloatAttributes()
-                                      .withStringFromValueFunction (dbText);
-    list.push_back (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { "output", 1 }, "SALIDA",
-        juce::NormalisableRange<float> { -24.0f, 24.0f, 0.1f }, 0.0f, outputAttributes));
 
     return { list.begin(), list.end() };
 }
@@ -143,10 +122,8 @@ void VinylBrakeAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 
     setLatencySamples (baseDelaySamples);
 
-    // Arrancar los valores suavizados en la posicion actual de los parametros.
-    smoothedStop    = juce::jlimit (0.0f, 1.0f, params.stop->load());
-    smoothedMix     = juce::jlimit (0.0f, 1.0f, params.mix->load());
-    smoothedOutGain = juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 24.0f, params.output->load()));
+    // Arrancar el valor suavizado en la posicion actual del parametro.
+    smoothedStop = juce::jlimit (0.0f, 1.0f, params.stop->load());
 
     resetDelay();
 }
@@ -246,16 +223,12 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         buffer.clear (ch, 0, numSamples);
 
     const float targetStop  = juce::jlimit (0.0f, 1.0f, params.stop->load());
-    const float rangeSt     = juce::jlimit (0.1f, 48.0f, params.range->load());
-    const float targetMix   = juce::jlimit (0.0f, 1.0f, params.mix->load());
-    const float outGain     = juce::Decibels::decibelsToGain (juce::jlimit (-48.0f, 24.0f, params.output->load()));
+    const float rangeSt     = juce::jlimit (1.0f, 36.0f, juce::roundToInt (params.range->load()));
     const float smoothMs    = juce::jlimit (1.0f, 500.0f, params.smooth->load());
     const float resonance   = juce::jlimit (0.0f, 1.0f, params.resonance->load());
 
     const float sr = (float) currentSampleRate;
     const float stopCoeff = 1.0f - std::exp (-1.0f / (juce::jmax (1.0f, smoothMs) * 0.001f * sr));
-    const float mixCoeff  = 1.0f - std::exp (-1.0f / (0.020f * sr));
-    const float gainCoeff = 1.0f - std::exp (-1.0f / (0.020f * sr));
 
     const float maxCut = juce::jmin (20000.0f, sr * 0.45f);
     const float minCut = juce::jlimit (20.0f, maxCut, params.cutoff->load());
@@ -278,14 +251,6 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         if (std::abs (targetStop - smoothedStop) < 1.0e-5f)
             smoothedStop = targetStop;
 
-        smoothedMix += mixCoeff * (targetMix - smoothedMix);
-        if (std::abs (targetMix - smoothedMix) < 1.0e-5f)
-            smoothedMix = targetMix;
-
-        smoothedOutGain += gainCoeff * (outGain - smoothedOutGain);
-        if (std::abs (outGain - smoothedOutGain) < 1.0e-5f)
-            smoothedOutGain = outGain;
-
         const float s = smoothedStop;
 
         // --- pitch / velocidad de lectura ------------------------------------
@@ -307,11 +272,9 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             stopGain = 1.0f - (u * u * (3.0f - 2.0f * u));
         }
 
-        // --- escribir entrada y leer la senal seca (delay base) ---------------
+        // --- escribir la entrada en el buffer circular ------------------------
         for (int ch = 0; ch < numChannels; ++ch)
             writeRing (ch, writeIndex, channels[ch][n]);
-
-        const int dryIndex = (writeIndex - baseDelaySamples) & ringMask;
 
         // Si la cabeza de lectura quedo demasiado atras, saltamos con crossfade.
         if (! isCrossfading)
@@ -329,8 +292,6 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
         for (int ch = 0; ch < numChannels; ++ch)
         {
-            const float dry = ring.getReadPointer (ch)[dryIndex];
-
             float wet = readRing (ch, readPosA);
             if (isCrossfading)
             {
@@ -345,10 +306,7 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             const float hp = wet - dcX[ch] + dcCoeff * dcY[ch];
             dcX[ch] = wet;
             dcY[ch] = hp;
-            wet = hp * stopGain;
-
-            const float mixed = dry + smoothedMix * (wet - dry);
-            channels[ch][n] = mixed * smoothedOutGain;
+            channels[ch][n] = hp * stopGain;
         }
 
         // --- avanzar cabezas --------------------------------------------------

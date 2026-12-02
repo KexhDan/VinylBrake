@@ -74,8 +74,6 @@ private:
         std::atomic<float>* cutoff    = nullptr;
         std::atomic<float>* resonance = nullptr;
         std::atomic<float>* smooth    = nullptr;
-        std::atomic<float>* mix       = nullptr;
-        std::atomic<float>* output    = nullptr;
     };
 
     static constexpr int maxChannels = 2;
@@ -103,8 +101,6 @@ private:
     bool   isCrossfading = false;
 
     float smoothedStop    = 0.0f;
-    float smoothedMix     = 1.0f;
-    float smoothedOutGain = 1.0f;
 
     juce::dsp::StateVariableTPTFilter<float> lowpass1, lowpass2;
 
