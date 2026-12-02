@@ -223,7 +223,7 @@ void VinylBrakeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         buffer.clear (ch, 0, numSamples);
 
     const float targetStop  = juce::jlimit (0.0f, 1.0f, params.stop->load());
-    const float rangeSt     = juce::jlimit (1.0f, 36.0f, juce::roundToInt (params.range->load()));
+    const float rangeSt     = juce::jlimit (1.0f, 36.0f, (float) juce::roundToInt (params.range->load()));
     const float smoothMs    = juce::jlimit (1.0f, 500.0f, params.smooth->load());
     const float resonance   = juce::jlimit (0.0f, 1.0f, params.resonance->load());
 
