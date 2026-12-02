@@ -64,14 +64,14 @@ VinylBrakeAudioProcessor::createParameterLayout()
                                          return juce::String (value) + " st";
                                      });
     list.push_back (std::make_unique<juce::AudioParameterInt> (
-        juce::ParameterID { "range", 1 }, "RANGO", 1, 36, 24, rangeAttributes));
+        juce::ParameterID { "range", 1 }, "Range", 1, 36, 24, rangeAttributes));
 
     juce::NormalisableRange<float> cutoffRange { 80.0f, 20000.0f, 1.0f };
     cutoffRange.setSkewForCentre (600.0f);
     const auto cutoffAttributes = juce::AudioParameterFloatAttributes()
                                       .withStringFromValueFunction (hzText);
     list.push_back (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { "cutoff", 1 }, "FILTRO",
+        juce::ParameterID { "cutoff", 1 }, "Filter",
         cutoffRange, 250.0f, cutoffAttributes));
 
     const auto resonanceAttributes = juce::AudioParameterFloatAttributes()
@@ -83,7 +83,7 @@ VinylBrakeAudioProcessor::createParameterLayout()
     const auto smoothAttributes = juce::AudioParameterFloatAttributes()
                                       .withStringFromValueFunction (msText);
     list.push_back (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { "smooth", 1 }, "SUAVIZADO",
+        juce::ParameterID { "smooth", 1 }, "Smoothness",
         juce::NormalisableRange<float> { 1.0f, 500.0f, 1.0f }, 60.0f, smoothAttributes));
 
     return { list.begin(), list.end() };

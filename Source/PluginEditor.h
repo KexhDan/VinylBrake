@@ -35,7 +35,6 @@ public:
 private:
     void timerCallback() override;
     void drawVinyl (juce::Graphics&, juce::Rectangle<float> area);
-    void drawOrangeStripes (juce::Graphics&, juce::Rectangle<float> area);
 
     struct Knob
     {
@@ -50,10 +49,10 @@ private:
     VinylBrakeLookAndFeel lookAndFeel;
 
     Knob stopKnob  { "STOP", true };
-    Knob rangeKnob { "RANGO" };
-    Knob cutoffKnob { "FILTRO" };
+    Knob rangeKnob { "Range" };
+    Knob cutoffKnob { "Filter" };
     Knob resoKnob { "RESO" };
-    Knob smoothKnob { "SUAVE" };
+    Knob smoothKnob { "Smoothness" };
 
     float discAngle = 0.0f;
     double lastTimeMs = 0.0;

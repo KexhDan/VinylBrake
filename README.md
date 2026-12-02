@@ -7,16 +7,16 @@ Efecto tipo "disco de vinilo frenándose": **una sola perilla (STOP)** baja el p
 ## Controles
 
 - **STOP**: 0% = normal, 100% = disco detenido. Es la perilla principal.
-- **RANGO**: cuánto baja el pitch al frenar (1 a 36 semitonos, en pasos enteros). Por defecto 24 st (2 octavas).
-- **FILTRO**: frecuencia a la que llega el lowpass cuando STOP está al 100%.
+- **Range**: cuánto baja el pitch al frenar (1 a 36 semitonos, en pasos enteros). Por defecto 24 st (2 octavas).
+- **Filter**: frecuencia a la que llega el lowpass cuando STOP está al 100%.
 - **RESO**: resonancia del filtro.
-- **SUAVE**: tiempo de suavizado de la perilla STOP (evita clics y hace el frenado más musical).
+- **Smoothness**: tiempo de suavizado de la perilla STOP (evita clics y hace el frenado más musical).
 
 ## Cómo funciona
 
 - El audio pasa por un buffer circular con latencia base corta.
-- La velocidad de lectura se reduce según STOP y RANGO (`rate = 2^(semitones/12)`), lo que baja el pitch y ralentiza la reproducción igual que un plato.
-- Dos filtros TPT lowpass en serie (24 dB/oct) siguen a STOP: abierto en 0%, cerrado en FILTRO al 100%.
+- La velocidad de lectura se reduce según STOP y Range (`rate = 2^(semitones/12)`), lo que baja el pitch y ralentiza la reproducción igual que un plato.
+- Dos filtros TPT lowpass en serie (24 dB/oct) siguen a STOP: abierto en 0%, cerrado en Filter al 100%.
 - Cerca del final de STOP se aplica un fade suave a silencio.
 - Si la cabeza de lectura se retrasa demasiado, se resincroniza con un crossfade corto para evitar artefactos.
 
