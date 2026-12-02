@@ -17,8 +17,8 @@ FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(VinylBrake
     COMPANY_NAME "Fl3x Code"
-    PLUGIN_MANUFACTURER_CODE F3xc
-    PLUGIN_CODE Vbkd
+    PLUGIN_MANUFACTURER_CODE Ocds
+    PLUGIN_CODE Vbke
     FORMATS VST3
     PRODUCT_NAME "Vinyl Brake"
     IS_SYNTH FALSE
