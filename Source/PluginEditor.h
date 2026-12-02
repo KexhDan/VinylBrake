@@ -49,10 +49,10 @@ private:
     VinylBrakeLookAndFeel lookAndFeel;
 
     Knob stopKnob  { "STOP", true };
-    Knob rangeKnob { "Range" };
-    Knob cutoffKnob { "Filter" };
+    Knob rangeKnob { "RANGE" };
+    Knob cutoffKnob { "FILTER" };
     Knob resoKnob { "RESO" };
-    Knob smoothKnob { "Smoothness" };
+    Knob smoothKnob { "SMOOTHNESS" };
 
     float discAngle = 0.0f;
     double lastTimeMs = 0.0;

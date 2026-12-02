@@ -10,17 +10,19 @@ namespace
     juce::Colour panelLight()  { return juce::Colour::fromRGB (56, 56, 56); }
     juce::Colour steel()       { return juce::Colour::fromRGB (78, 78, 78); }
     juce::Colour accent()      { return juce::Colour::fromRGB (206, 206, 206); }
-    juce::Colour accentHot()   { return juce::Colour::fromRGB (242, 242, 242); }
+    juce::Colour orange()      { return juce::Colour::fromRGB (255, 138, 44); }
+    juce::Colour orangeHot()   { return juce::Colour::fromRGB (255, 202, 132); }
+    juce::Colour orangeDeep()  { return juce::Colour::fromRGB (150, 62, 10); }
     juce::Colour dimText()     { return juce::Colour::fromRGB (152, 152, 152); }
 }
 
 //==============================================================================
 VinylBrakeLookAndFeel::VinylBrakeLookAndFeel()
 {
-    setColour (juce::Slider::rotarySliderFillColourId, accent());
+    setColour (juce::Slider::rotarySliderFillColourId, orange());
     setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour::fromRGB (58, 58, 58));
-    setColour (juce::Slider::thumbColourId, accentHot());
-    setColour (juce::Slider::trackColourId, accent());
+    setColour (juce::Slider::thumbColourId, orangeHot());
+    setColour (juce::Slider::trackColourId, orange());
     setColour (juce::Slider::backgroundColourId, juce::Colour::fromRGB (42, 42, 42));
     setColour (juce::Label::textColourId, juce::Colours::white);
 }
@@ -71,7 +73,12 @@ void VinylBrakeLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     g.setColour (slider.findColour (juce::Slider::rotarySliderFillColourId).withAlpha (0.22f));
     g.strokePath (valueArc, juce::PathStrokeType (9.0f, juce::PathStrokeType::curved,
                                                   juce::PathStrokeType::rounded));
-    g.setColour (slider.findColour (juce::Slider::rotarySliderFillColourId));
+
+    // Naranja metálico: luz arriba, sombra abajo
+    juce::ColourGradient metal (orangeHot(), centre.x, centre.y - radius,
+                                orangeDeep(), centre.x, centre.y + radius, false);
+    metal.addColour (0.42, orange());
+    g.setGradientFill (metal);
     g.strokePath (valueArc, juce::PathStrokeType (3.6f, juce::PathStrokeType::curved,
                                                   juce::PathStrokeType::rounded));
 
@@ -85,14 +92,15 @@ void VinylBrakeLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     g.setColour (juce::Colours::black.withAlpha (0.5f));
     g.fillPath (pointer, juce::AffineTransform::rotation (angle)
                               .translated (centre.x + 1.5f, centre.y + 2.0f));
-    g.setColour (accentHot());
+    g.setGradientFill (metal);
     g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre.x, centre.y));
 
     // Punto central
     g.setColour (juce::Colours::black.withAlpha (0.6f));
     g.fillEllipse (centre.x - 6.0f, centre.y - 6.0f, 12.0f, 12.0f);
-    juce::ColourGradient cap (accentHot(), centre.x - 3.0f, centre.y - 3.0f,
-                              accent().withAlpha (0.85f), centre.x + 3.0f, centre.y + 3.0f, false);
+    juce::ColourGradient cap (orangeHot(), centre.x - 3.0f, centre.y - 3.0f,
+                              orangeDeep(), centre.x + 3.0f, centre.y + 3.0f, false);
+    cap.addColour (0.5, orange());
     g.setGradientFill (cap);
     g.fillEllipse (centre.x - 4.0f, centre.y - 4.0f, 8.0f, 8.0f);
 }
@@ -110,7 +118,10 @@ void VinylBrakeLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, i
     g.setColour (slider.findColour (juce::Slider::trackColourId));
     g.fillRoundedRectangle (filled, 3.0f);
 
-    g.setColour (accentHot());
+    juce::ColourGradient thumb (orangeHot(), sliderPos - 6.0f, track.getCentreY() - 6.0f,
+                                orangeDeep(), sliderPos + 6.0f, track.getCentreY() + 6.0f, false);
+    thumb.addColour (0.5, orange());
+    g.setGradientFill (thumb);
     g.fillEllipse (sliderPos - 6.0f, track.getCentreY() - 6.0f, 12.0f, 12.0f);
 }
 
@@ -152,7 +163,7 @@ VinylBrakeAudioProcessorEditor::VinylBrakeAudioProcessorEditor (VinylBrakeAudioP
     setup (resoKnob,   "resonance");
     setup (smoothKnob, "smooth");
 
-    stopKnob.slider.setColour (juce::Slider::rotarySliderFillColourId, accentHot());
+    stopKnob.slider.setColour (juce::Slider::rotarySliderFillColourId, orangeHot());
 
     lastTimeMs = juce::Time::getMillisecondCounterHiRes();
     startTimerHz (30);
@@ -259,15 +270,27 @@ void VinylBrakeAudioProcessorEditor::drawVinyl (juce::Graphics& g, juce::Rectang
     g.setColour (steel().withAlpha (0.8f));
     g.drawEllipse (disc, 1.6f);
 
-    // Etiqueta central con volumen
+    // Etiqueta central naranja metálica con volumen
     auto labelR = diameter * 0.22f;
     auto labelArea = juce::Rectangle<float> (labelR * 2.0f, labelR * 2.0f).withCentre (disc.getCentre());
-    juce::ColourGradient labelGrad (accentHot(), labelArea.getTopLeft(),
-                                    juce::Colour::fromRGB (120, 120, 120), labelArea.getBottomRight(), false);
+    juce::ColourGradient labelGrad (orangeHot(), labelArea.getX(), labelArea.getY(),
+                                    orangeDeep(), labelArea.getRight(), labelArea.getBottom(), false);
+    labelGrad.addColour (0.45, orange());
+    labelGrad.addColour (0.78, juce::Colour::fromRGB (206, 92, 20));
     g.setGradientFill (labelGrad);
     g.fillEllipse (labelArea);
     g.setColour (juce::Colours::black.withAlpha (0.35f));
     g.drawEllipse (labelArea, 1.2f);
+
+    // Reflejo metálico superior
+    juce::Path sheen;
+    sheen.addCentredArc (labelArea.getCentreX(), labelArea.getCentreY(),
+                         labelR - 3.0f, labelR - 3.0f, 0.0f,
+                         juce::MathConstants<float>::pi * 1.08f,
+                         juce::MathConstants<float>::pi * 1.52f, true);
+    g.setColour (juce::Colours::white.withAlpha (0.38f));
+    g.strokePath (sheen, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved,
+                                               juce::PathStrokeType::rounded));
 
     // Agujero
     g.setColour (bgDark());
@@ -276,7 +299,7 @@ void VinylBrakeAudioProcessorEditor::drawVinyl (juce::Graphics& g, juce::Rectang
     // Marca de rotacion
     juce::Path marker;
     marker.addRectangle (-1.5f, -diameter * 0.44f, 3.0f, diameter * 0.12f);
-    g.setColour (accentHot().withAlpha (0.9f));
+    g.setColour (orangeHot().withAlpha (0.9f));
     g.fillPath (marker, juce::AffineTransform::rotation (discAngle)
                             .translated (disc.getCentreX(), disc.getCentreY()));
 
