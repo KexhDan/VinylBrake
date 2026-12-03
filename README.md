@@ -12,6 +12,10 @@ Efecto tipo "disco de vinilo frenándose": **una sola perilla (STOP)** baja el p
 - **RESO**: resonancia del filtro.
 - **Smoothness**: tiempo de suavizado de la perilla STOP (evita clics y hace el frenado más musical).
 
+## SKINS
+
+La fila **SKINS** de la parte inferior cambia el color de acento del plugin (perillas, arco de valor, etiqueta del vinilo y marca de rotación). Opciones: naranja (por defecto), rojo, verde, azul, azul aquamarina, morado y blanco. El skin blanco también aclara la interfaz gris. La selección se guarda con el estado del plugin.
+
 ## Cómo funciona
 
 - El audio pasa por un buffer circular con latencia base corta.

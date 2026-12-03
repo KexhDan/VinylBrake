@@ -86,6 +86,10 @@ VinylBrakeAudioProcessor::createParameterLayout()
         juce::ParameterID { "smooth", 1 }, "Smoothness",
         juce::NormalisableRange<float> { 1.0f, 500.0f, 1.0f }, 60.0f, smoothAttributes));
 
+    list.push_back (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { "skin", 1 }, "Skin",
+        juce::StringArray { "Orange", "Red", "Green", "Blue", "Aquamarine", "Purple", "White" }, 0));
+
     return { list.begin(), list.end() };
 }
 

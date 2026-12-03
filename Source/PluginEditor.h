@@ -12,6 +12,9 @@ class VinylBrakeLookAndFeel : public juce::LookAndFeel_V4
 public:
     VinylBrakeLookAndFeel();
 
+    void setSkin (int newSkin);
+    int getSkin() const noexcept { return skin; }
+
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height,
                            float sliderPosProportional, float rotaryStartAngle,
                            float rotaryEndAngle, juce::Slider&) override;
@@ -19,6 +22,26 @@ public:
     void drawLinearSlider (juce::Graphics&, int x, int y, int width, int height,
                            float sliderPos, float minSliderPos, float maxSliderPos,
                            juce::Slider::SliderStyle, juce::Slider&) override;
+
+private:
+    int skin = 0;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VinylBrakeLookAndFeel)
+};
+
+//==============================================================================
+/** Small round colour swatch used by the SKINS selector. */
+class SkinSwatch : public juce::Button
+{
+public:
+    SkinSwatch (int swatchIndex, juce::Colour swatchColour, const juce::String& tooltip);
+
+    void paintButton (juce::Graphics&, bool isMouseOverButton, bool isButtonDown) override;
+
+    const int index;
+    const juce::Colour swatchColour;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SkinSwatch)
 };
 
 //==============================================================================
@@ -35,6 +58,7 @@ public:
 private:
     void timerCallback() override;
     void drawVinyl (juce::Graphics&, juce::Rectangle<float> area);
+    void applySkin (int newSkin);
 
     struct Knob
     {
@@ -53,6 +77,10 @@ private:
     Knob cutoffKnob { "FILTER" };
     Knob resoKnob { "RESO" };
     Knob smoothKnob { "SMOOTHNESS" };
+
+    juce::Label skinLabel;
+    juce::OwnedArray<SkinSwatch> skinButtons;
+    int currentSkin = 0;
 
     float discAngle = 0.0f;
     double lastTimeMs = 0.0;
