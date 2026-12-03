@@ -79,6 +79,7 @@ private:
     Knob smoothKnob { "SMOOTHNESS" };
 
     juce::Label skinLabel;
+    juce::Label skinValueLabel;
     juce::OwnedArray<SkinSwatch> skinButtons;
     int currentSkin = 0;
 

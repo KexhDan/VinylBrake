@@ -62,6 +62,13 @@ namespace
         }
         return p;
     }
+
+    const char* skinNameFor (int skin)
+    {
+        static const char* const names[] = { "Orange", "Red", "Green", "Blue",
+                                             "Aquamarine", "Purple", "White" };
+        return names[juce::jlimit (0, 6, skin)];
+    }
 }
 
 //==============================================================================
@@ -69,6 +76,7 @@ SkinSwatch::SkinSwatch (int swatchIndex, juce::Colour swatchColour, const juce::
     : juce::Button (tooltip), index (swatchIndex), swatchColour (swatchColour)
 {
     setTooltip (tooltip);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
 void SkinSwatch::paintButton (juce::Graphics& g, bool isMouseOverButton, bool isButtonDown)
@@ -241,7 +249,6 @@ VinylBrakeAudioProcessorEditor::VinylBrakeAudioProcessorEditor (VinylBrakeAudioP
     : AudioProcessorEditor (&p), processorRef (p)
 {
     setLookAndFeel (&lookAndFeel);
-    setSize (780, 440);
 
     auto setup = [this] (Knob& k, const juce::String& paramId)
     {
@@ -262,12 +269,13 @@ VinylBrakeAudioProcessorEditor::VinylBrakeAudioProcessorEditor (VinylBrakeAudioP
     skinLabel.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     addAndMakeVisible (skinLabel);
 
-    static const char* skinNames[] = { "Orange", "Red", "Green", "Blue",
-                                       "Aquamarine", "Purple", "White" };
+    skinValueLabel.setJustificationType (juce::Justification::centredLeft);
+    skinValueLabel.setFont (juce::FontOptions (11.0f));
+    addAndMakeVisible (skinValueLabel);
 
     for (int i = 0; i < 7; ++i)
     {
-        auto* swatch = skinButtons.add (new SkinSwatch (i, paletteFor (i).accent, skinNames[i]));
+        auto* swatch = skinButtons.add (new SkinSwatch (i, paletteFor (i).accent, skinNameFor (i)));
         swatch->onClick = [this, i]
         {
             if (auto* param = processorRef.apvts.getParameter ("skin"))
@@ -287,6 +295,9 @@ VinylBrakeAudioProcessorEditor::VinylBrakeAudioProcessorEditor (VinylBrakeAudioP
         initialSkin = juce::roundToInt (value->load());
 
     applySkin (initialSkin);
+
+    setSize (780, 440);
+    resized();
 
     lastTimeMs = juce::Time::getMillisecondCounterHiRes();
     startTimerHz (30);
@@ -337,6 +348,8 @@ void VinylBrakeAudioProcessorEditor::applySkin (int newSkin)
 
     stopKnob.slider.setColour (juce::Slider::rotarySliderFillColourId, p.hot);
     skinLabel.setColour (juce::Label::textColourId, p.dim);
+    skinValueLabel.setColour (juce::Label::textColourId, p.dim);
+    skinValueLabel.setText (skinNameFor (currentSkin), juce::dontSendNotification);
 
     for (auto* swatch : skinButtons)
         swatch->setToggleState (swatch->index == currentSkin, juce::dontSendNotification);
@@ -481,13 +494,15 @@ void VinylBrakeAudioProcessorEditor::resized()
     auto controls = bounds.reduced (18, 16);
 
     // Fila inferior de SKINS
-    auto skinRow = controls.removeFromBottom (34);
+    auto skinRow = controls.removeFromBottom (38);
     controls.removeFromBottom (4);
-    skinLabel.setBounds (skinRow.removeFromLeft (56));
+    skinLabel.setBounds (skinRow.removeFromLeft (52));
 
-    const int swatchW = skinRow.getWidth() / juce::jmax (1, skinButtons.size());
+    const int swatchW = juce::jmin (44, skinRow.getWidth() / juce::jmax (1, skinButtons.size()));
     for (auto* swatch : skinButtons)
         swatch->setBounds (skinRow.removeFromLeft (swatchW).reduced (3));
+
+    skinValueLabel.setBounds (skinRow.reduced (6, 0));
 
     auto placeSmall = [] (juce::Rectangle<int> area, Knob& k)
     {
